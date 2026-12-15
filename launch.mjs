@@ -12,7 +12,9 @@ const run = (...args) => {
   return result.status === 0;
 };
 if (process.argv.includes("--setup")) {
-  if (!run(process.env.npm_execpath, "ci", "--include=dev", "--no-audit", "--no-fund") ||
+  // npm 11 exports the user allow-list as a CLI-only option to nested npm.
+  delete process.env.npm_config_allow_scripts;
+  if (!run(process.env.npm_execpath, "ci", "--ignore-scripts", "--include=dev", "--no-audit", "--no-fund") ||
       !run(process.env.npm_execpath, "run", "build")) process.exit(1);
   process.env.PLAYWRIGHT_SKIP_BROWSER_GC = "1";
   const install = () => run("node_modules/playwright-core/cli.js", "install", "chromium", "--no-shell");
