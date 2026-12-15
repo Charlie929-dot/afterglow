@@ -6,6 +6,13 @@ import { homedir } from "node:os";
 import assert from "node:assert/strict";
 
 process.chdir(import.meta.dirname);
+if(process.argv.includes("--desktop")){
+  const app = join(process.env.LOCALAPPDATA,"Afterglow","Desktop","Afterglow.exe");
+  if(!existsSync(app)) throw Error("Run npm run deploy first");
+  const proc = spawn(app,[],{detached:true,stdio:"ignore"});
+  proc.unref();
+  process.exit(0);
+}
 const run = (...args) => {
   const result = spawnSync(process.execPath, args, { stdio: "inherit" });
   if (result.error) throw result.error;
@@ -69,23 +76,6 @@ if (process.argv.includes("--check") || process.argv.includes("--setup")) {
   }
 }
 if (!process.argv.includes("--check")) {
-  if (process.platform === "win32" && process.argv.includes("--setup")) {
-    const shortcut = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `
-      $ErrorActionPreference = "Stop"
-      $path = Join-Path ([Environment]::GetFolderPath("Desktop")) "Afterglow.lnk"
-      $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
-      if ((Test-Path -LiteralPath $path) -and $shortcut.Description -ne "Afterglow focus browser") {
-        throw "Existing desktop shortcut left unchanged."
-      }
-      $shortcut.Description = "Afterglow focus browser"
-      $shortcut.TargetPath = $env:AFTERGLOW_NODE
-      $shortcut.WorkingDirectory = (Get-Location).Path
-      $shortcut.Arguments = "launch.mjs"
-      $shortcut.WindowStyle = 7
-      $shortcut.Save()
-    `], { env: { ...process.env, AFTERGLOW_NODE: process.execPath }, stdio: "inherit", windowsHide: true });
-    if (shortcut.status !== 0) console.warn("Shortcut unavailable. Use npm start.");
-  }
   const profile = process.platform === "win32"
     ? join(process.env.LOCALAPPDATA, "Afterglow", "Profile")
     : join(homedir(), ".afterglow", "profile");

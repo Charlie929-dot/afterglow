@@ -1,46 +1,84 @@
 # Afterglow · 余晖
 
-给自己一段安静的时间。写下这轮想完成的事，打开海浪声，开始专注。在专注浏览器里点开容易分心的网站时，可以把链接和想法留到休息再看。
+Windows 桌面上的专注计时器。选好这段时间想避开的应用，开始专注。再切到这些窗口时，余晖会提醒你，留出 5 秒后将窗口最小化。需要继续使用时，可以收尾、暂停，或把原因和所需时间交给已配对的助手。
 
-**对你的 Personal Agent 说**
+**[下载 Windows x64 安装包](https://github.com/Charlie929-dot/afterglow/releases/latest/download/Afterglow-Windows-x64.zip)**　[校验文件](https://github.com/Charlie929-dot/afterglow/releases/latest/download/Afterglow-Windows-x64.zip.sha256)　[English](#english)
+
+解压 ZIP，运行 **Install.cmd**。安装完成后从桌面或开始菜单打开余晖。需要 Windows x64 和 .NET Framework 4.8。安装包未做商业代码签名。桌面版无需 Node.js、浏览器、账号或管理员权限。
+
+也可以对 Personal Agent 说一句话
 
 > 帮我部署这个 https://github.com/Charlie929-dot/afterglow
 
-![余晖专注页面](preview-zh.png)
+[给助手的安装与验收指引](AGENTS.md)
 
-## 本机部署
+![余晖 Windows 桌面](preview-desktop-zh.png)
 
-需要 Git、Node.js 24 和有图形桌面的普通用户账户。首次联网下载 Chrome for Testing 和构建依赖。已在 Windows 上验证。给 Agent 的详细步骤见 [AGENTS.md](AGENTS.md)。
+## 开始第一轮
 
-```sh
-git clone https://github.com/Charlie929-dot/afterglow.git
-cd afterglow
-npm run deploy
+1. 打开「防护」。从正在运行的窗口中选一个容易分心的应用，也可以填写进程名。保存后返回首页。初次安装不会限制任何桌面应用。
+2. 写下目标，点「开始专注」。可以打开海浪声。关闭窗口后，计时和规则继续在托盘运行。点托盘图标回来，右键可暂停或退出。
+3. 重新打开受限应用时，Windows 通知会提示即将最小化。你有 5 秒切走。窗口最小化后可以选择「收尾 60 秒」，每轮一次。余晖不会结束进程或保存那个应用的文件。
+4. 在「稍后」输入笔记或网址。完成专注后会提示休息。在「记录」查看最近一周的完成时间。重启后仍按原定截止时间结算。
+
+## 哪些规则仍在生效
+
+| 情况 | 结果 |
+| --- | --- |
+| 专注计时中 | 限制所选应用和已连接浏览器中的指定网站 |
+| 暂停、休息、重置 | 解除这一轮计时产生的限制 |
+| 安静时段 | 继续限制所选应用与网站，可以跨午夜 |
+| 每日共享额度用完 | 所选应用当天继续受限，网站不计入额度。0 表示不限 |
+| 已签名的临时放行 | 只放行申请对应的应用，到期恢复。当前只保留一项放行 |
+| 托盘退出 | 停止桌面执行，已连接的扩展会收到离线状态。扩展自己的计时仍独立生效 |
+
+应用额度按前台窗口每秒采样，休眠、后台和已放行的应用不计费。本地午夜重置。锁屏、提权窗口和独占全屏可能影响窗口检测或最小化。应用和网站清单由本人管理，可随时暂停或退出。它不提供防卸载、全机封锁或强制家长控制。
+
+## 可选的网站防护
+
+在桌面端点「连接浏览器 → 打开扩展文件夹」。在 Chrome 的 `chrome://extensions` 或 Edge 的 `edge://extensions` 开启开发者模式，选「加载已解压的扩展程序」，选择已打开的 Extension 文件夹。检查桌面底部是否出现「扩展已确认规则」。加载扩展需要你在浏览器里确认。
+
+扩展只处理本配置中命中清单的 HTTP(S) 顶层新导航和子域名。已打开的页面和站内单页路由可能继续可用。桌面清单与独立浏览器计时清单取并集。命中后可保存网址和理由，查询参数可能带有敏感信息，保存前可编辑。扩展的稍后清单、任务和历史只在该浏览器配置中保存。连接器只传递桌面规则和确认信号。
+
+第一版的专注浏览器仍可通过源码目录里的 `npm run browser` 启动，需要 Node.js 24 和联网下载 Chrome for Testing。保留旧版 Profile 文件夹即可保留原有记录。网页适合仅计时，首次打开提供安装入口。
+
+[中文安装引导](preview-guide-zh.png) · [中文拦截](preview-capture-zh.png) · [手机](preview-mobile-zh.png) · [网页](preview-zh.png)
+
+## 可选的 Personal Agent 配对
+
+使用 Node.js 24。在 PowerShell 中进入安装目录，执行以下命令。只在信任当前助手及其运行账户时配对。
+
+```powershell
+Set-Location "$env:LOCALAPPDATA\Afterglow\Desktop"
+node agent.mjs pair
+node agent.mjs config
 ```
 
-Windows PowerShell 如限制脚本执行，请使用 `npm.cmd run deploy`。部署会构建扩展、在临时配置中测试拦截和暂停，再打开独立浏览器。Windows 会创建桌面快捷方式 **Afterglow**。以后也可在安装目录运行 `npm start`。没有后台服务、云端账号或 API 密钥。
+将第二条 Node 命令输出的 MCP 配置合入助手客户端。重启该客户端后，在余晖的「助手」页选择应用、时长，填入理由提交。请助手调用 `afterglow_inbox` 读取待处理项，再使用 `afterglow_reply` 签名回复。分钟数为 0 表示拒绝。允许的时长不超过申请值，最长 60 分钟。也可以让助手通过命令行执行 `node agent.mjs inbox` 和 `node agent.mjs reply 请求ID 分钟数 "回复正文"`。
 
-1. 在余晖窗口点「网站防护」，按需调整默认清单。点「添加专注目标」写下任务，滑杆可设置专注、短休息和长休息时长。
-2. 点「开始专注」，在**同一浏览器窗口**的新标签里工作。清单中的网站会出现「先放一放」，填入理由即可暂存。右上角可以切换英文和全屏。
-3. 暂停或结束后从「稍后再看」打开链接。专注记录只计入完成的轮次。关掉标签后计时继续，可点扩展图标重新打开。
+当前按需收件，提交后不会自动呼叫模型。助手离线时请求留在本机。批准必须在签发后 5 分钟内送达，过期、篡改或重复回复无效。签名用于核对助手回复，普通聊天文本不会触发放行。
 
-## 范围和数据
+默认本地配对将私钥存入助手账户的 `~/.afterglow-agent/signer.pem`。同一系统账户下的其他进程也可能读取或更改文件。需隔离时在助手侧指定独立的 AFTERGLOW_KEYS 和 AFTERGLOW_INBOX 目录，仅交换 assistant.xml、inbox.json 和 answer-*.json，传输由双方自行配置。不要分享私钥、整个数据目录或浏览器配置。丢失密钥时先停用旧助手，退出余晖，备份并移出旧公钥，重新配对后核对指纹。
 
-余晖是自主专注工具。它使用 Chrome 的声明式规则处理当前专注浏览器中匹配域名及子域名的 HTTP(S) 顶层导航。已有页面、站内单页切换、其他浏览器和桌面应用不受限制。没有助手签名、强制宵禁或防卸载。用户可随时修改清单和暂停。
+## 更新、排查和卸载
 
-任务、历史、清单、暂存网址和浏览器数据保存在本机独立配置中。链接可能包含查询参数，请在保存前去除敏感信息。扩展不向服务器发送这些记录。Chrome for Testing 随依赖固定版本，更新时请同步升级浏览器。建议只用于专注工作。
+- 更新请保存草稿后运行新版 Install.cmd。安装器退出旧版并替换客户端。原有浏览器扩展需要点一次重新加载。
+- 网站未连接时检查余晖是否运行，扩展是否从 `%LOCALAPPDATA%\Afterglow\Desktop\Extension` 加载。重新加载扩展，等待数秒。若仍未恢复，重新运行安装器修复当前用户的 Chrome / Edge 原生连接器。
+- 应用没有被限制时，核对「防护」中实际前台进程名、是否在休息、放行截止时间和托盘运行状态。默认不会启动任何计时或开机自启。
+- 数据在 `%LOCALAPPDATA%\Afterglow\Data`。退出后备份整个目录。state.json 读取失败时客户端会尝试上次备份 state.json.bak。数据为本地明文。
+- 卸载先在浏览器移除扩展，再在解压目录执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1`。卸载保留 Data、助手密钥和旧版 Profile。
 
-- Windows 配置位于 `%LOCALAPPDATA%\Afterglow\Profile`，其他平台位于 `~/.afterglow/profile`。
-- 更新前彻底退出专注浏览器，在原路径执行 `git pull --ff-only` 和 `npm run deploy`。保持安装路径不变。
-- 卸载时退出专注浏览器，移除安装目录和桌面快捷方式。仅在确认舍弃全部记录时移除上述 Profile。Playwright 浏览器缓存可能被其他工具共用。
-- 若首次下载镜像失败，部署会重试官方源。若已打开专注浏览器但看不到计时器，从扩展菜单打开 Afterglow。仍有问题时退出该浏览器，再运行 `npm run deploy`。
+## 从源码运行
 
-## 验证与开发
+Windows PowerShell 执行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -DesktopOnly` 可离线编译并安装原生端。有 Node.js 24 时运行 `npm.cmd run deploy` 同时构建浏览器扩展。运行 `npm.cmd start` 打开已安装的客户端。
 
-`npm test` 使用临时配置验证专注、真实重定向、跨标签暂存、暂停和刷新。只检查安装时使用 `npm run deploy -- --check`。网页开发预览用 `npm run dev`，网页模式只演示拦截。需要更新截图时，构建后启动 `npm run preview`，另开终端安装 Python Playwright、执行 `python -m playwright install chromium` 和 `python verify.py`。也可用 CHROMIUM 指定现有可执行文件。
+- `desktop/build.ps1 -Preview` 编译并检查规则、签名、过期及重放，生成中英文原生预览。
+- `desktop/integration.ps1` 在独立临时配置中测试前台测试窗口最小化、MCP 签名和桌面核验。需解锁桌面并让测试窗口保持前台。
+- `npm run package` 输出 ZIP 与 SHA-256。先执行 `npm ci --ignore-scripts`。
+- `npm run browser -- --check` 在临时配置中自测扩展。网页回归使用 `npm run preview` 配合 Python Playwright 的 `python verify.py`，可设置 CHROMIUM 指向已安装的 Chrome for Testing。
 
 ## English
 
-Afterglow is a local focus timer with ocean audio and a read-later queue. With Node.js 24 installed, run the three commands above. The installer builds and tests the extension, then opens a separate Chrome for Testing profile. Use the language button for English. Start a session and work in that browser. Only new top-level visits to listed domains and subdomains in this profile are blocked. Pause anytime. Run `npm start` to reopen. Saved URLs may contain sensitive query strings.
+[Download Afterglow for Windows x64](https://github.com/Charlie929-dot/afterglow/releases/latest/download/Afterglow-Windows-x64.zip). Extract it, run Install.cmd and switch to English using EN. Choose applications in Rules, save and start a session. Selected windows minimize after five seconds. Closing the dashboard keeps the client in the tray. Right-click the tray icon to quit. Quiet hours and shared daily budgets apply independently of the timer. Browser protection requires loading the unpacked extension. The optional Node.js agent signs time-limited replies to local requests. This is a voluntary focus tool.
 
-[English preview](preview-en.png) · [手机中文](preview-mobile-zh.png) · [Mobile](preview-mobile-en.png) · [拦截中文](preview-capture-zh.png) · [Capture](preview-capture-en.png) · [MIT](LICENSE)
+[Desktop](preview-desktop-en.png) · [Setup](preview-guide-en.png) · [Web](preview-en.png) · [Mobile](preview-mobile-en.png) · [Capture](preview-capture-en.png) · [MIT](LICENSE)

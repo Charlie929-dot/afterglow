@@ -54,6 +54,7 @@ const icons = {
 const $ = (q) => document.querySelector(q),
   icon = (name) => '<i data-lucide="' + name + '"></i>';
 const ext = location.protocol === "chrome-extension:";
+let protection = {};
 const key = "afterglow-v1",
   dialog = $("dialog");
 const read = () =>
@@ -111,7 +112,7 @@ function showToast(msg) {
 function paint() {
   document.documentElement.lang = s.en ? "en" : "zh-CN";
   $("header").innerHTML = `<div class="brand">${icon("Sunset")}Afterglow</div>
-  <nav>${button("guard", icon("ShieldCheck") + t("网站防护", "Blocklist"))}
+  <nav>${button("guard", icon("ShieldCheck") + (ext ? t("网站防护", "Blocklist") : t("安装指南","Setup")))}
   ${button("later", icon("Inbox") + t("稍后再看", "Later") + count())}
   ${button("history", icon("ChartNoAxesColumn") + t("专注记录", "Activity"))}</nav>
   <div class="tools">${tool("lang", "Languages", t("English", "中文"))}${tool("full", document.fullscreenElement ? "Minimize" : "Maximize", t("切换全屏", "Fullscreen"))}</div>`;
@@ -127,7 +128,7 @@ function paint() {
   ${active ? tool("reset", "RotateCcw", t("重置", "Reset")) : tool("settings", "SlidersHorizontal", t("时长设置", "Duration"))}</div>`;
   $("footer").innerHTML =
     `${button("sound", icon(playing ? "Volume2" : "Waves") + t("海浪声", "Ocean waves") + "<em>" + [6, 12, 19, 10, 15, 7, 11].map((h) => '<i style="height:' + h + 'px"></i>').join("") + "</em>", playing ? "playing" : "")}
-  ${button("guard", '<i class="dot"></i>' + (ext ? (s.end && !s.mode && s.sites.length ? t("防护中", "Blocking") : t("扩展已连接", "Extension ready")) : t("网页模式", "Web mode")) + icon("ChevronRight"))}`;
+  ${button("guard", '<i class="dot"></i>' + (ext ? (protection.ruleError ? t("规则应用失败","Rule error") : protection.applied?.length ? t("防护中", "Blocking") : protection.linked ? t("桌面已连接","Desktop linked") : t("独立扩展", "Standalone")) : t("安装桌面端", "Get desktop")) + icon("ChevronRight"))}`;
   createIcons({ icons });
   tick();
 }
@@ -236,25 +237,28 @@ function invalid() {
   input.oninput = () => input.setCustomValidity("");
 }
 const submit = (label) => '<button class="wide accent">' + label + "</button>";
+function guide() {
+  panel(t("开始使用余晖", "Set up Afterglow"),
+    "<p>" + t("Windows 桌面端在托盘运行，关闭网页后仍能计时、限制应用和处理助手申请。","The Windows tray app keeps timers, app limits and agent requests working when your browser closes.") + "</p>" +
+    '<a class="download" href="https://github.com/Charlie929-dot/afterglow/releases/latest/download/Afterglow-Windows-x64.zip">' +
+    t("下载 Windows 桌面端","Download for Windows") + "</a><p>" +
+    t("解压后运行 Install.cmd。在「防护」中添加应用，保存并开始专注。需要网站防护时点「连接浏览器」。","Extract the ZIP and run Install.cmd. Choose apps in Rules, save, then start focus. Use Connect browser for website blocking.") +
+    "</p>" + button("copySetup", t("复制给 Personal Agent 的部署指令","Copy instructions for my agent"), "wide") +
+    button("webOnly", t("仅使用网页计时","Use the web timer only"),"wide") +
+    button("guideLanguage",t("English","中文"),"wide"));
+}
 function guard() {
+  if (!ext) return guide();
+  chrome.runtime.sendMessage("connect").catch(()=>{});
+  const linked = protection.linked && protection.desktop?.online;
   panel(
     t("网站防护", "Blocklist"),
     "<p>" +
-      (ext
-        ? t(
-            "专注时拦截下列网站及子域名的新导航。暂停或休息时恢复访问。",
-            "Block new visits to these sites and subdomains during focus. Pausing restores access.",
-          )
-        : t(
-            "网页仅预览规则。请在 Chrome 扩展程序页开启开发者模式，加载已解压的 afterglow/dist 文件夹，再点击扩展图标开始专注。",
-            "Web preview only. Enable developer mode in Chrome Extensions, load unpacked afterglow/dist, then open Afterglow from the toolbar.",
-          )) +
+      (linked ? t("桌面规则已连接。在余晖桌面端的「防护」中编辑。","Desktop linked. Edit these domains in Desktop → Rules.") +
+        "<br>" + esc(protection.desktop.sites.join(" · ")) :
+        t("桌面未连接。请在 Windows 启动余晖，或在此独立计时。","Desktop offline. Start Afterglow on Windows or run a browser session here.")) +
+      "</p><p>" + t("以下清单用于本浏览器计时。两边同时专注时合并拦截，暂停一边不会取消另一边。","This list applies to browser sessions. Both lists apply when both timers run.") +
       "</p>" +
-      button(
-        "demo",
-        t("体验拦截页面", "Preview interception") + icon("ArrowUpRight"),
-        "wide",
-      ) +
       '<div class="entry"><input placeholder="example.com" required maxlength="255"><button class="accent">' +
       t("添加", "Add") +
       "</button></div>" +
@@ -307,7 +311,7 @@ function later() {
         .join(""),
   );
 }
-function capture(link = "", demo = false) {
+function capture(link = "") {
   const site = link ? new URL(link).hostname : "";
   panel(
     link ? t("先放一放", "It can wait") : t("暂存念头", "Save a thought"),
@@ -315,7 +319,7 @@ function capture(link = "", demo = false) {
       ? "<p>" +
         esc(site) +
         " · " +
-        (demo ? t("拦截预览", "Preview") : t("专注防护", "Focus protection")) +
+        t("专注防护", "Focus protection") +
         "</p>"
       : "") +
       '<input id="url" maxlength="4096" placeholder="' +
@@ -377,6 +381,15 @@ function historyPanel() {
   );
 }
 const actions = {
+  guideLanguage() { actions.lang(); guide(); },
+  webOnly() { localStorage.setItem("afterglow-onboarded","1"); dialog.close(); },
+  async copySetup() {
+    const line = t("帮我部署这个 ","Deploy this for me ") + "https://github.com/Charlie929-dot/afterglow";
+    try {
+      await navigator.clipboard.writeText(line);
+      dialog.querySelector('[data-act="copySetup"]').textContent=t("已复制，粘贴到助手对话即可","Copied. Paste it into your agent chat.");
+    } catch { window.prompt(t("复制这条指令","Copy this instruction"),line); }
+  },
   lang() {
     s.en = !s.en;
     save();
@@ -457,9 +470,6 @@ const actions = {
   add() {
     capture();
   },
-  demo() {
-    capture("https://" + (s.sites[0] || "example.com") + "/", true);
-  },
 };
 document.addEventListener("click", (e) => {
   if (e.target === dialog) {
@@ -487,10 +497,8 @@ document.addEventListener("click", (e) => {
     const url = parseURL(s.later[i].url);
     if (
       ext &&
-      !s.mode &&
-      s.end &&
       url &&
-      s.sites.some(
+      (protection.applied || []).some(
         (site) => url.hostname === site || url.hostname.endsWith("." + site),
       )
     ) {
@@ -527,6 +535,14 @@ addEventListener("storage", (e) => {
   }
 });
 paint();
+if (ext) {
+  const update = async () => {
+    protection = await chrome.storage.local.get(["desktop","linked","applied","ruleError"]);
+    paint();
+  };
+  chrome.storage.onChanged.addListener(update);
+  update();
+} else if (!localStorage.getItem("afterglow-onboarded")) guide();
 setInterval(tick, 250);
 if (location.hash.startsWith("#later=")) {
   const url = parseURL(location.hash.slice(7));

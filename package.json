@@ -11,9 +11,11 @@
     "dev": "vite --host 127.0.0.1 --port 5196 --strictPort",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 5196 --strictPort",
-    "deploy": "node launch.mjs --setup",
-    "start": "node launch.mjs",
-    "test": "node launch.mjs --check"
+    "deploy": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File install.ps1",
+    "start": "node launch.mjs --desktop",
+    "browser": "node launch.mjs --setup",
+    "test": "node launch.mjs --check",
+    "package": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File package.ps1"
   },
   "name": "afterglow",
   "private": true,

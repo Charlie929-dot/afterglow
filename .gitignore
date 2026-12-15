@@ -1,2 +1,12 @@
 node_modules/
 dist/
+build/
+release/
+*.error
+*.pem
+*.key
+*.zip
+*.xml
+Data/
+.env*
+__pycache__/

@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Afterglow · 余晖",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "action": {
     "default_title": "Afterglow"
   },
   "permissions": [
     "declarativeNetRequest",
     "alarms",
-    "storage"
+    "storage",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "http://*/*",
