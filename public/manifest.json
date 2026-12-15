@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Afterglow · 余晖",
+  "version": "1.0.0",
+  "action": {
+    "default_title": "Afterglow"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "index.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmhM/RCkqJZoJtDARNSMug2TUki3QG3kGV/w1PcJggKIBc0Fn85stcLjCLpBvEofxRMxHdXft3bSqmrqRJJs+pG/FY607vhb9diyu65wgTYWcGfbyUapUoDgVAOuksSVr/6EmNrqlW0sOaBz+ZYPNRR98o8jeQ0W7sKYn8BlS7f6343ZPWO1RU2nXI7Nlb6geB129HZPVknCyv6jC3qTO7fwr3x5b1hPFZ1HqnNb8mZTnSQ5znwGHpxsxKm5EwSxatI018EMLh+s2a3C8rMDhHgJdFFFm7bDsAeBJkVgL8AddGEVegvu3OtPfJPFCK2TiaI4FcQcrKl26E4/Nu1yqDQIDAQAB"
+}
